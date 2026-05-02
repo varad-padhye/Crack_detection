@@ -1,0 +1,23 @@
+#!/bin/sh
+#PBS -q gpu
+#PBS -l select=1:ncpus=4:ngpus=1
+#PBS -l place=pack
+#PBS -N torch_train
+#PBS -o train.out
+#PBS -e train.err
+
+cd $PBS_O_WORKDIR
+
+# Setup Spack environment
+source /apps/spack/v0.23/share/spack/setup-env.sh
+
+# Load AMD (zen3) compatible CUDA and Python using their exact hashes
+spack load /okus26l  # This loads cuda@12.6.2%gcc@11.4.1 arch=linux-rhel9-zen3
+spack load /myrv4l2
+
+# Activate your python virtual environment
+source /home/ecohydrology/24b2179/project/varad1/bin/activate
+
+# Run your script
+python -c "import torch; print(torch.cuda.is_available())"
+python train.py 
